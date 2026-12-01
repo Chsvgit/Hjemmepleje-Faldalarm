@@ -1,0 +1,4 @@
+# Én opdigtet borger. Begge enheder hører til denne borger.
+patient:
+  name: Demo Borger
+  age: 78
