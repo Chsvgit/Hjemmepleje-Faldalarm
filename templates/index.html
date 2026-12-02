@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="da">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vores sundhedsapp</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;background:#f4f6f5;color:#243b35}
+section{background:white;padding:20px;margin:20px 0;border-radius:8px}
+button,a{font-size:1rem}button{padding:8px;cursor:pointer}td,th{text-align:left;padding:8px;border-bottom:1px solid #ddd}
+table{width:100%}.notice{background:#fff0c5;padding:12px}
+</style></head>
+<body>
+<h1>Vores sundhedsapp</h1>
+<p class="notice">Undervisningsprototype · Låsen simuleres · Pulsmåleren måler ikke blodtryk.</p>
+<a href="/">Opdater data</a>
+{% for message in get_flashed_messages() %}<p role="status">{{ message }}</p>{% endfor %}
+<section><h2>{{ data.patient.name }}, {{ data.patient.age }} år</h2>
+{% if data.pulse %}<p>Seneste puls: <strong>{{ data.pulse[0].bpm if data.pulse[0].bpm is not none else 'Ugyldigt signal' }}</strong></p>
+<p>Modtaget: {{ data.pulse[0].created_at }}</p>{% else %}<p>Ingen målinger endnu.</p>{% endif %}
+<div id="graph"></div><p>Seneste 50 målinger. Ugyldige signaler vises som huller i grafen.</p></section>
+<section><h2>Faldalarmer</h2>
+{% for fall in data.falls %}
+<p>{{ fall.created_at }} - {{ 'Kvitteret' if fall.acknowledged else 'Ny alarm' }}</p>
+{% if not fall.acknowledged %}<form method="post" action="/acknowledge/{{ fall.id }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Kvitter alarm</button></form>{% endif %}
+{% else %}<p>Ingen faldalarmer.</p>{% endfor %}</section>
+<section><h2>Medicinskab</h2>
+<form method="post" action="/open"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Simuler åbning</button></form>
+<p>Loggen viser softwarehandlinger, ikke skabets fysiske position.</p>
+<table><tr><th>Tidspunkt</th><th>Status</th></tr>
+{% for row in data.locks %}<tr><td>{{ row.created_at }}</td><td>{{ row.status }}</td></tr>{% endfor %}</table></section>
+<script src="/plotly.js"></script>
+<script>const graph = {{ graph | tojson }}; Plotly.newPlot('graph',graph.data,graph.layout,{responsive:true});</script>
+</body></html>
